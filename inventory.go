@@ -522,7 +522,7 @@ func BuildInventory(ctx context.Context, q Querier, seeds Seeds) (*Inventory, er
 			continue
 		}
 		for _, a := range assets {
-			name, _ := a["name"].(string)
+			name := asString(a["name"])
 			c := &Component{
 				BOMRef:       teaInsightsAssetRef(prod.ID, "crypto", name, a),
 				Name:         name,
@@ -544,8 +544,8 @@ func BuildInventory(ctx context.Context, q Querier, seeds Seeds) (*Inventory, er
 			continue
 		}
 		for _, a := range assets {
-			name, _ := a["name"].(string)
-			cdxType, _ := a["componentType"].(string)
+			name := asString(a["name"])
+			cdxType := asString(a["componentType"])
 			c := &Component{
 				BOMRef:      teaInsightsAssetRef(prod.ID, "ai", name, a),
 				Name:        name,
@@ -789,7 +789,7 @@ func teaQueryInsightsScorecards(ctx context.Context, q Querier, saasOrgID string
 		if card == nil {
 			continue
 		}
-		checks, _ := card["checks"].([]any)
+		checks := asSlice(card["checks"])
 		card["checks"] = append(checks, map[string]any{
 			"name": name, "score": score, "reason": reason,
 		})
@@ -980,4 +980,21 @@ func teaInsightsAssetRef(productID, kind, name string, asset map[string]any) str
 		return productID + "/" + kind + "/" + purl
 	}
 	return productID + "/" + kind + "/" + name
+}
+
+// asString returns v when it is a string, or "" for anything else (including
+// a missing key), which is how optional JSON fields are read here.
+func asString(v any) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	return ""
+}
+
+// asSlice returns v when it is a JSON array, or nil otherwise.
+func asSlice(v any) []any {
+	if s, ok := v.([]any); ok {
+		return s
+	}
+	return nil
 }

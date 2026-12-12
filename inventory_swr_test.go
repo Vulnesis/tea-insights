@@ -52,7 +52,10 @@ func TestTeaInsightsInventoryServedStaleWhileRebuilding(t *testing.T) {
 
 	// Age the entry past its TTL: the stale inventory answers immediately and a
 	// rebuild starts behind it.
-	v, _ := teaInsightsCache.Get(org)
+	v, ok := teaInsightsCache.Get(org)
+	if !ok {
+		t.Fatal("the inventory was not cached")
+	}
 	stale := v.(*Inventory)
 	stale.BuiltAt = time.Now().Add(-2 * teaInsightsTTL)
 	start := time.Now()
@@ -65,7 +68,9 @@ func TestTeaInsightsInventoryServedStaleWhileRebuilding(t *testing.T) {
 	}
 	// Further stale requests do not start more rebuilds.
 	for i := 0; i < 5; i++ {
-		_, _ = LoadInventory(context.Background(), nil, seeds)
+		if _, err := LoadInventory(context.Background(), nil, seeds); err != nil {
+			t.Fatalf("stale request %d: %v", i, err)
+		}
 	}
 	deadline := time.Now().Add(2 * time.Second)
 	for builds.Load() < 2 && time.Now().Before(deadline) {

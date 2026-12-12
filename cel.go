@@ -90,6 +90,14 @@ type Program struct {
 // state, and the data it runs against is supplied per evaluation.
 var teaCELCache = newLRUCache(512, time.Hour)
 
+// maxExpressionLen and maxEvalCost bound what one caller-supplied expression
+// can cost: a filter is a short predicate, and an evaluation over one
+// component should never need more than a few thousand cost units.
+const (
+	maxExpressionLen = 4096
+	maxEvalCost      = 100_000
+)
+
 // Compile compiles and type-checks an expression.
 //
 // Both failures are the caller's: the specification says an invalid expression
@@ -99,6 +107,9 @@ func Compile(expression string) (*Program, error) {
 	src := strings.TrimSpace(expression)
 	if src == "" {
 		return nil, fmt.Errorf("expression is empty")
+	}
+	if len(src) > maxExpressionLen {
+		return nil, fmt.Errorf("expression is longer than %d bytes", maxExpressionLen)
 	}
 	if v, ok := teaCELCache.Get(src); ok {
 		switch cached := v.(type) {
@@ -118,7 +129,10 @@ func Compile(expression string) (*Program, error) {
 }
 
 func compileUncached(src string) (*Program, error) {
-	ast, issues := teaCELEnv.Compile(src)
+	// Caller-supplied CEL is the point of this API: CEL is a non-Turing-complete
+	// expression language with no I/O, the environment exposes only the
+	// component map, and the program runs under a cost limit.
+	ast, issues := teaCELEnv.Compile(src) // nosec VNX-GO-022 -- sandboxed CEL filter, length and cost bounded
 	if issues != nil && issues.Err() != nil {
 		return nil, fmt.Errorf("invalid CEL expression: %s", teaFirstIssue(issues.Err().Error()))
 	}
@@ -136,7 +150,7 @@ func compileUncached(src string) (*Program, error) {
 	if out := ast.OutputType(); out != cel.BoolType && out != cel.DynType && out != cel.AnyType {
 		return nil, fmt.Errorf("expression must evaluate to a boolean, got %s", out)
 	}
-	prg, err := teaCELEnv.Program(ast, cel.EvalOptions(cel.OptOptimize))
+	prg, err := teaCELEnv.Program(ast, cel.EvalOptions(cel.OptOptimize), cel.CostLimit(maxEvalCost))
 	if err != nil {
 		return nil, fmt.Errorf("invalid CEL expression: %v", err)
 	}

@@ -1,0 +1,62 @@
+version: "1"
+suppressions:
+    - uuid: 11030003-b944-4e2b-9cf2-106387a86e50
+      rule_id: LICENSE:unknown-license:golang:cel.dev/expr@0.25.1
+      category: license
+      type: risk_accepted
+      reason: Apache-2.0 (LICENSE in github.com/google/cel-spec); license data gap
+      repository_full_name: Vulnesis/tea-insights
+      branch: fix/code-scanning-alerts
+      created_at: 1797115303
+      is_active: true
+      origin: cli
+    - uuid: dd7679c1-2e23-4444-aded-48acaf6aa245
+      rule_id: LICENSE:unknown-license:golang:go.yaml.in/yaml/v3@3.0.4
+      category: license
+      type: risk_accepted
+      reason: MIT AND Apache-2.0 (LICENSE in github.com/yaml/go-yaml); license data gap
+      repository_full_name: Vulnesis/tea-insights
+      branch: fix/code-scanning-alerts
+      created_at: 1797115303
+      is_active: true
+      origin: cli
+    - uuid: a8ff644e-c3d9-4dd5-b6da-cc47d4baf8c4
+      rule_id: LICENSE:unknown-license:golang:google.golang.org/genproto/googleapis/api@0.0.0-20240826202546-f6391c0de4c7
+      category: license
+      type: risk_accepted
+      reason: Apache-2.0 (LICENSE in github.com/googleapis/go-genproto); license data gap
+      repository_full_name: Vulnesis/tea-insights
+      branch: fix/code-scanning-alerts
+      created_at: 1797115304
+      is_active: true
+      origin: cli
+    - uuid: fd7ecb32-0e36-42ae-9074-951c8e96d839
+      rule_id: LICENSE:unknown-license:golang:google.golang.org/genproto/googleapis/rpc@0.0.0-20240826202546-f6391c0de4c7
+      category: license
+      type: risk_accepted
+      reason: Apache-2.0 (LICENSE in github.com/googleapis/go-genproto); license data gap
+      repository_full_name: Vulnesis/tea-insights
+      branch: fix/code-scanning-alerts
+      created_at: 1797115306
+      is_active: true
+      origin: cli
+    - uuid: 732355ca-1595-4af0-a2cc-e85204dd984a
+      rule_id: LICENSE:unknown-license:golang:gopkg.in/check.v1@0.0.0-20161208181325-20d25e280405
+      category: license
+      type: risk_accepted
+      reason: BSD-2-Clause (LICENSE in github.com/go-check/check); license data gap
+      repository_full_name: Vulnesis/tea-insights
+      branch: fix/code-scanning-alerts
+      created_at: 1797115306
+      is_active: true
+      origin: cli
+    - uuid: c181b920-a577-4e3a-8a43-8d6b5c7fd978
+      rule_id: LICENSE:unknown-license:golang:gopkg.in/check.v1@1.0.0-20201130134442-10cb98267c6c
+      category: license
+      type: risk_accepted
+      reason: BSD-2-Clause (LICENSE in github.com/go-check/check); license data gap
+      repository_full_name: Vulnesis/tea-insights
+      branch: fix/code-scanning-alerts
+      created_at: 1797115308
+      is_active: true
+      origin: cli
